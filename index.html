@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE BIG CLICK</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=VT323&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --cream: #f5f0e8;
+  --paper: #ede8dc;
+  --ink: #1a1208;
+  --red: #d63a2a;
+  --orange: #e8871a;
+  --green: #2a7a3b;
+  --stamp-blue: #2244aa;
+  --worn: rgba(26,18,8,0.08);
+  --scratch: rgba(26,18,8,0.04);
+}
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'VT323', monospace;
+  font-size: 18px;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    repeating-linear-gradient(0deg, transparent, transparent 2px, var(--scratch) 2px, var(--scratch) 3px),
+    repeating-linear-gradient(90deg, transparent, transparent 4px, var(--worn) 4px, var(--worn) 5px);
+  pointer-events: none;
+  z-index: 1000;
+}
+
+
+body::after {
+  content: '';
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, var(--ink) 0px, var(--ink) 8px, transparent 8px, transparent 12px);
+  z-index: 999;
+}
+
+
+#wrap {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 12px;
+}
+
+
+#header {
+  padding: 18px 0 10px;
+  border-bottom: 4px solid var(--ink);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#title {
+  font-family: 'Bangers', cursive;
+  font-size: 52px;
+  line-height: 0.9;
+  color: var(--ink);
+  letter-spacing: 2px;
+  text-shadow: 3px 3px 0 var(--red);
+  transform: rotate(-1deg);
+  display: inline-block;
+}
+
+#title span {
+  color: var(--red);
+}
+
+#subtitle {
+  font-size: 14px;
+  color: var(--ink);
+  opacity: 0.55;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding-bottom: 8px;
+}
+
+
+#main {
+  display: grid;
+  grid-template-columns: 1fr 230px;
+  gap: 0;
+  padding: 20px 0;
+  align-items: start;
+}
+
+
+#left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+  position: relative;
+}
+
+
+#counter-box {
+  border: 3px dashed var(--ink);
+  padding: 16px 32px;
+  text-align: center;
+  position: relative;
+  background: var(--paper);
+  width: 100%;
+  max-width: 340px;
+}
+
+#counter-box::before {
+  content: '✂ CUT HERE';
+  position: absolute;
+  top: -12px;
+  left: 20px;
+  font-size: 12px;
+  background: var(--cream);
+  padding: 0 6px;
+  letter-spacing: 2px;
+  color: var(--ink);
+  opacity: 0.5;
+}
+
+#global-label {
+  font-size: 13px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  opacity: 0.5;
+  margin-bottom: 4px;
+}
+
+#global-count {
+  font-family: 'Bangers', cursive;
+  font-size: 58px;
+  line-height: 1;
+  color: var(--ink);
+  letter-spacing: 2px;
+  transition: color 0.2s;
+}
+
+#global-count.low { color: var(--orange); }
+#global-count.danger { color: var(--red); animation: shake 0.3s infinite; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-3px)} 75%{transform:translateX(3px)} }
+
+
+#stamp-row {
+  width: 100%;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#stamp-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  letter-spacing: 1px;
+  opacity: 0.6;
+}
+
+#bar-track {
+  height: 20px;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  position: relative;
+  overflow: hidden;
+}
+
+#bar-fill {
+  height: 100%;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--ink),
+    var(--ink) 4px,
+    transparent 4px,
+    transparent 10px
+  );
+  transition: width 0.5s;
+  width: 0%;
+}
+
+#bar-fill.win-fill {
+  background: repeating-linear-gradient(
+    45deg,
+    var(--green),
+    var(--green) 4px,
+    transparent 4px,
+    transparent 10px
+  );
+}
+
+
+#click-btn {
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: none;
+  color: var(--cream);
+  font-family: 'Bangers', cursive;
+  font-size: 26px;
+  letter-spacing: 3px;
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.07s;
+  user-select: none;
+  box-shadow:
+    6px 6px 0 var(--red),
+    inset 0 -4px 0 rgba(255,255,255,0.1);
+}
+
+#click-btn::after {
+  content: '';
+  position: absolute;
+  inset: 12px;
+  border-radius: 50%;
+  border: 2px dashed rgba(255,255,255,0.2);
+  pointer-events: none;
+}
+
+#click-btn:hover {
+  transform: translate(-2px,-2px);
+  box-shadow: 8px 8px 0 var(--red), inset 0 -4px 0 rgba(255,255,255,0.1);
+}
+
+#click-btn:active {
+  transform: translate(4px,4px);
+  box-shadow: 2px 2px 0 var(--red), inset 0 -4px 0 rgba(255,255,255,0.1);
+}
+
+#click-btn.danger-btn {
+  background: var(--red);
+  box-shadow: 6px 6px 0 #8b1a0d;
+}
+
+#my-score {
+  font-size: 14px;
+  letter-spacing: 1px;
+  opacity: 0.55;
+  text-align: center;
+}
+
+#my-score strong {
+  font-size: 22px;
+  display: block;
+  opacity: 1;
+  color: var(--ink);
+}
+
+#cps-note {
+  font-size: 14px;
+  opacity: 0.5;
+  letter-spacing: 1px;
+}
+
+
+#floats-wrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.poof {
+  position: absolute;
+  font-family: 'Bangers', cursive;
+  font-size: 22px;
+  color: var(--red);
+  animation: poof 1s ease-out forwards;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+@keyframes poof {
+  0%   { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-70px) scale(0.6) rotate(12deg); }
+}
+
+
+#shop {
+  border-left: 3px solid var(--ink);
+  display: flex;
+  flex-direction: column;
+  min-height: 500px;
+}
+
+#shop-title {
+  font-family: 'Bangers', cursive;
+  font-size: 28px;
+  letter-spacing: 2px;
+  padding: 10px 14px 6px;
+  border-bottom: 3px solid var(--ink);
+  background: var(--ink);
+  color: var(--cream);
+}
+
+#shop-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#shop-list::-webkit-scrollbar { width: 6px; }
+#shop-list::-webkit-scrollbar-track { background: var(--paper); }
+#shop-list::-webkit-scrollbar-thumb { background: var(--ink); }
+
+.item {
+  border: 2px solid var(--ink);
+  padding: 8px 10px;
+  cursor: pointer;
+  background: var(--paper);
+  position: relative;
+  transition: background 0.1s, transform 0.08s;
+}
+
+.item:hover:not(.item-maxed):not(.item-locked) {
+  background: var(--ink);
+  color: var(--cream);
+  transform: translateX(3px);
+}
+
+.item:hover:not(.item-maxed):not(.item-locked) .item-cost,
+.item:hover:not(.item-maxed):not(.item-locked) .item-desc {
+  color: rgba(245,240,232,0.7);
+}
+
+.item:active:not(.item-maxed):not(.item-locked) {
+  transform: translateX(5px) translateY(2px);
+}
+
+.item-maxed {
+  opacity: 0.5;
+  cursor: default;
+  border-style: dashed;
+}
+
+.item-locked {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.item-name {
+  font-family: 'Bangers', cursive;
+  font-size: 18px;
+  letter-spacing: 1px;
+  line-height: 1.1;
+}
+
+.item-desc {
+  font-size: 12px;
+  opacity: 0.6;
+  line-height: 1.3;
+  margin: 2px 0 4px;
+}
+
+.item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+
+.item-cost { color: var(--red); font-size: 15px; }
+.item-fx   { color: var(--green); }
+
+.item-badge {
+  position: absolute;
+  top: 4px; right: 4px;
+  background: var(--ink);
+  color: var(--cream);
+  font-size: 10px;
+  padding: 1px 5px;
+  font-family: 'Bangers', cursive;
+  letter-spacing: 1px;
+}
+
+.item-maxed .item-badge { background: var(--green); }
+
+
+#footer {
+  border-top: 3px solid var(--ink);
+  padding: 8px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  letter-spacing: 1px;
+  opacity: 0.55;
+}
+
+#sync-btn {
+  background: none;
+  border: 2px solid var(--ink);
+  padding: 2px 12px;
+  font-family: 'VT323', monospace;
+  font-size: 14px;
+  cursor: pointer;
+  letter-spacing: 1px;
+  opacity: 0.6;
+  transition: opacity 0.15s;
+}
+#sync-btn:hover { opacity: 1; }
+
+
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+
+.overlay.show { display: flex; }
+
+#loss-screen {
+  background: rgba(214,58,42,0.96);
+  color: var(--cream);
+}
+
+#loss-title {
+  font-family: 'Bangers', cursive;
+  font-size: 72px;
+  line-height: 1;
+  text-align: center;
+  text-shadow: 4px 4px 0 rgba(0,0,0,0.4);
+  animation: shake 0.2s infinite;
+}
+
+#loss-count {
+  font-family: 'Bangers', cursive;
+  font-size: 48px;
+  opacity: 0.8;
+}
+
+#loss-sub {
+  font-size: 18px;
+  letter-spacing: 2px;
+  text-align: center;
+  opacity: 0.85;
+  line-height: 1.8;
+}
+
+#win-screen {
+  background: rgba(42,122,59,0.97);
+  color: var(--cream);
+}
+
+#win-title {
+  font-family: 'Bangers', cursive;
+  font-size: 64px;
+  line-height: 1;
+  text-align: center;
+  animation: bounce 0.6s infinite alternate;
+}
+
+@keyframes bounce { from { transform: translateY(0) rotate(-1deg); } to { transform: translateY(-10px) rotate(1deg); } }
+
+#win-sub {
+  font-size: 16px;
+  letter-spacing: 2px;
+  text-align: center;
+  opacity: 0.85;
+  line-height: 1.9;
+  max-width: 320px;
+}
+
+.overlay-btn {
+  background: var(--cream);
+  color: var(--ink);
+  border: none;
+  padding: 10px 30px;
+  font-family: 'Bangers', cursive;
+  font-size: 24px;
+  letter-spacing: 3px;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 rgba(0,0,0,0.3);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.overlay-btn:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 rgba(0,0,0,0.3); }
+.overlay-btn:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 rgba(0,0,0,0.3); }
+
+
+#session-tag {
+  position: fixed;
+  bottom: 10px;
+  right: 10px;
+  font-size: 11px;
+  opacity: 0.3;
+  letter-spacing: 1px;
+  z-index: 200;
+}
+</style>
+</head>
+<body>
+
+<div id="wrap">
+  <header id="header">
+    <div>
+      <div id="title">THE<br><span>BIG</span><br>CLICK</div>
+    </div>
+    <div id="subtitle">global cooperative clicker<br>target: 1,000,000,000 points</div>
+  </header>
+
+  <div id="main">
+    <div id="left">
+      <div id="floats-wrap"></div>
+
+      <div id="counter-box">
+        <div id="global-label">global points</div>
+        <div id="global-count">0</div>
+      </div>
+
+      <div id="stamp-row">
+        <div id="stamp-label">
+          <span>0</span>
+          <span id="pct-text">0.0000%</span>
+          <span>1B</span>
+        </div>
+        <div id="bar-track">
+          <div id="bar-fill"></div>
+        </div>
+      </div>
+
+      <button id="click-btn" onclick="handleClick()">CLICK!</button>
+
+      <div id="my-score">
+        your clicks this session
+        <strong id="my-clicks">0</strong>
+      </div>
+
+      <div id="cps-note">auto: <span id="cps-val">0</span> pts/s</div>
+    </div>
+
+    <div id="shop">
+      <div id="shop-title">SHOP</div>
+      <div id="shop-list"></div>
+    </div>
+  </div>
+
+  <footer id="footer">
+    <span id="status-msg">loading...</span>
+    <button id="sync-btn" onclick="loadState()">SYNC</button>
+  </footer>
+</div>
+
+
+<div id="loss-screen" class="overlay">
+  <div id="loss-title">YOU ALL<br>LOST!!</div>
+  <div id="loss-count"></div>
+  <div id="loss-sub">the counter went negative<br>humanity is cooked<br>GAME OVER</div>
+  <button class="overlay-btn" onclick="resetGame()">TRY AGAIN</button>
+</div>
+
+<div id="win-screen" class="overlay">
+  <div id="win-title">ONE BILLION!!<br>WE DID IT!!</div>
+  <div id="win-sub">humanity clicked together<br>and reached<br>1,000,000,000 points<br>🎉</div>
+  <button class="overlay-btn" onclick="resetGame()">PLAY AGAIN</button>
+</div>
+
+<div id="session-tag">SESSION: <span id="sid"></span></div>
+
+<script>
+const GOAL = 1_000_000_000;
+const UPGRADES = [
+  {id:'a1', name:'AUTO CLICKER',   desc:'+1 pt/sec, hands free.',        cost:50,    fx:'+1/s',     type:'auto',  power:1,    max:10},
+  {id:'m1', name:'DOUBLE TAP',     desc:'Your clicks count twice.',       cost:150,   fx:'×2 clicks',type:'multi', power:2,    max:1},
+  {id:'a2', name:'CLICK BOT',      desc:'+5 pts/sec. beep boop.',         cost:300,   fx:'+5/s',     type:'auto',  power:5,    max:10},
+  {id:'m2', name:'QUAD STRIKE',    desc:'Four clicks in one. scary.',     cost:800,   fx:'×4 clicks',type:'multi', power:4,    max:1},
+  {id:'a3', name:'CLICK FARM',     desc:'+25 pts/sec. industrial.',       cost:2000,  fx:'+25/s',    type:'auto',  power:25,   max:5},
+  {id:'sh', name:'ANTI-DRAIN',     desc:'Reduces passive drain by 10.',   cost:500,   fx:'-10 drain',type:'shield',power:10,   max:5},
+  {id:'b1', name:'CLICK BOMB',     desc:'Instantly dumps +5000 global.',  cost:5000,  fx:'+5000 NOW',type:'bomb',  power:5000, max:99},
+  {id:'a4', name:'AI CLICKER',     desc:'+100 pts/sec. ironic.',          cost:10000, fx:'+100/s',   type:'auto',  power:100,  max:3},
+];
+
+const GLOBAL_KEY = 'tbc_state_v1';
+let myClicks = 0, myMulti = 1, myAuto = 0, myShield = 0;
+let lastGlobal = 0, gameOver = false, gameWon = false;
+
+document.getElementById('sid').textContent = Math.random().toString(36).substr(2,6).toUpperCase();
+
+function gs() {
+  try { return JSON.parse(localStorage.getItem(GLOBAL_KEY)) || {n:0,over:false,won:false}; }
+  catch(e) { return {n:0,over:false,won:false}; }
+}
+function ss(s) { localStorage.setItem(GLOBAL_KEY, JSON.stringify(s)); }
+function myU() { try { return JSON.parse(localStorage.getItem('tbc_upgrades')) || {}; } catch(e) { return {}; } }
+function saveU(u) { localStorage.setItem('tbc_upgrades', JSON.stringify(u)); }
+
+function fmt(n) {
+  n = Math.round(n);
+  if (n >= 1e9) return (n/1e9).toFixed(3)+'B';
+  if (n >= 1e6) return (n/1e6).toFixed(2)+'M';
+  if (n >= 1e3) return (n/1e3).toFixed(1)+'K';
+  return n.toLocaleString();
+}
+
+function loadState() {
+  const s = gs();
+  lastGlobal = s.n||0; gameOver = !!s.over; gameWon = !!s.won;
+  updateUI();
+  status('synced ' + new Date().toLocaleTimeString());
+}
+
+function atomicAdd(amt) {
+  const s = gs();
+  if (s.over || s.won) { loadState(); return; }
+  s.n = (s.n||0) + amt;
+  s.over = s.n < 0;
+  s.won  = s.n >= GOAL;
+  ss(s);
+  lastGlobal = s.n; gameOver = s.over; gameWon = s.won;
+  updateUI();
+}
+
+function handleClick() {
+  if (gameOver || gameWon) return;
+  myClicks += myMulti;
+  document.getElementById('my-clicks').textContent = fmt(myClicks);
+  poof('+' + myMulti);
+  atomicAdd(myMulti);
+}
+
+function poof(txt) {
+  const w = document.getElementById('floats-wrap');
+  const el = document.createElement('div');
+  el.className = 'poof';
+  el.textContent = txt;
+  el.style.left = (40 + Math.random()*120) + 'px';
+  el.style.top  = (80 + Math.random()*60) + 'px';
+  w.appendChild(el);
+  setTimeout(() => el.remove(), 1000);
+}
+
+function updateUI() {
+  const n = lastGlobal;
+  const gc = document.getElementById('global-count');
+  const fill = document.getElementById('bar-fill');
+  const pct  = document.getElementById('pct-text');
+  const btn  = document.getElementById('click-btn');
+
+  gc.textContent = fmt(n);
+  gc.className = n < 0 ? 'danger' : (n < 10000 && n >= 0 ? 'low' : '');
+  btn.className = n < 0 ? 'danger-btn' : '';
+
+  if (n < 0 || gameOver) {
+    fill.style.width = '0%';
+    pct.textContent = 'NEGATIVE!!';
+    document.getElementById('loss-count').textContent = fmt(n);
+    document.getElementById('loss-screen').classList.add('show');
+    document.getElementById('win-screen').classList.remove('show');
+    return;
+  }
+
+  document.getElementById('loss-screen').classList.remove('show');
+
+  const p = Math.min(100, (n / GOAL) * 100);
+  fill.style.width = p.toFixed(4) + '%';
+  fill.className = n >= GOAL ? 'win-fill' : '';
+  pct.textContent = p.toFixed(4) + '%';
+
+  if (gameWon || n >= GOAL) {
+    document.getElementById('win-screen').classList.add('show');
+  } else {
+    document.getElementById('win-screen').classList.remove('show');
+  }
+}
+
+function renderShop() {
+  const upgrades = myU();
+  const list = document.getElementById('shop-list');
+  list.innerHTML = '';
+  UPGRADES.forEach(item => {
+    const owned = upgrades[item.id] || 0;
+    const maxed = owned >= item.max;
+    const div = document.createElement('div');
+    div.className = 'item' + (maxed ? ' item-maxed' : '');
+    if (owned > 0) div.innerHTML = `<div class="item-badge">${maxed ? 'MAX' : 'x'+owned}</div>`;
+    div.innerHTML += `
+      <div class="item-name">${item.name}</div>
+      <div class="item-desc">${item.desc}</div>
+      <div class="item-row">
+        <span class="item-cost">${fmt(item.cost)} pts</span>
+        <span class="item-fx">${item.fx}</span>
+      </div>`;
+    if (!maxed) div.onclick = () => buy(item);
+    list.appendChild(div);
+  });
+}
+
+function buy(item) {
+  if (gameOver || gameWon) return;
+  const u = myU();
+  if ((u[item.id]||0) >= item.max) return;
+  const s = gs();
+  if ((s.n||0) < item.cost) { status('not enough global points!'); return; }
+  s.n -= item.cost;
+  ss(s); lastGlobal = s.n; updateUI();
+  u[item.id] = (u[item.id]||0) + 1;
+  saveU(u);
+  if (item.type==='auto')   myAuto += item.power;
+  if (item.type==='multi')  myMulti *= item.power;
+  if (item.type==='shield') myShield += item.power;
+  if (item.type==='bomb')   atomicAdd(item.power);
+  document.getElementById('cps-val').textContent = myAuto;
+  status('bought: ' + item.name);
+  renderShop();
+}
+
+function resetGame() {
+  ss({n:0,over:false,won:false});
+  myClicks=0; myMulti=1; myAuto=0; myShield=0; saveU({});
+  document.getElementById('my-clicks').textContent='0';
+  document.getElementById('cps-val').textContent='0';
+  gameOver=false; gameWon=false; lastGlobal=0;
+  updateUI(); renderShop(); status('new game. go.');
+}
+
+function status(msg) { document.getElementById('status-msg').textContent = msg; }
+
+
+setInterval(() => {
+  if (!gameOver && !gameWon && myAuto > 0) atomicAdd(myAuto);
+}, 1000);
+
+
+setInterval(() => {
+  if (!gameOver && !gameWon) {
+    const drain = Math.max(0, 3 - myShield);
+    if (drain > 0) atomicAdd(-drain);
+  }
+}, 10000);
+
+
+setInterval(loadState, 3000);
+
+
+(function restore() {
+  const u = myU();
+  UPGRADES.forEach(item => {
+    const n = u[item.id]||0;
+    if (!n) return;
+    if (item.type==='auto')   myAuto   += item.power * n;
+    if (item.type==='multi')  myMulti  *= Math.pow(item.power, n);
+    if (item.type==='shield') myShield += item.power * n;
+  });
+  document.getElementById('cps-val').textContent = myAuto;
+})();
+
+loadState();
+renderShop();
+status('click the button. dont stop.');
+</script>
+</body>
+</html>
